@@ -1,0 +1,98 @@
+import pygame
+import random
+
+# Initialize pygame
+pygame.init()
+
+# Screen size
+WIDTH, HEIGHT = 600, 400
+BLOCK_SIZE = 20
+
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Snake Game")
+
+# Colors
+WHITE = (255, 255, 255)
+GREEN = (0, 200, 0)
+RED = (200, 0, 0)
+BLACK = (0, 0, 0)
+
+clock = pygame.time.Clock()
+font = pygame.font.SysFont(None, 30)
+
+def draw_snake(snake):
+    for block in snake:
+        pygame.draw.rect(screen, GREEN, (block[0], block[1], BLOCK_SIZE, BLOCK_SIZE))
+
+def show_score(score):
+    text = font.render(f"Score: {score}", True, WHITE)
+    screen.blit(text, (10, 10))
+
+def game():
+    snake = [(100, 100)]
+    direction = (BLOCK_SIZE, 0)
+
+    food = (
+        random.randrange(0, WIDTH, BLOCK_SIZE),
+        random.randrange(0, HEIGHT, BLOCK_SIZE)
+    )
+
+    score = 0
+    running = True
+
+    while running:
+        screen.fill(BLACK)
+
+        # Events
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_UP:
+                    direction = (0, -BLOCK_SIZE)
+                elif event.key == pygame.K_DOWN:
+                    direction = (0, BLOCK_SIZE)
+                elif event.key == pygame.K_LEFT:
+                    direction = (-BLOCK_SIZE, 0)
+                elif event.key == pygame.K_RIGHT:
+                    direction = (BLOCK_SIZE, 0)
+
+        # Move snake
+        head = (snake[0][0] + direction[0], snake[0][1] + direction[1])
+        snake.insert(0, head)
+
+        # Check if food eaten
+        if head == food:
+            score += 1
+            food = (
+                random.randrange(0, WIDTH, BLOCK_SIZE),
+                random.randrange(0, HEIGHT, BLOCK_SIZE)
+            )
+        else:
+            snake.pop()
+
+        # Collision with wall
+        if (
+            head[0] < 0 or head[0] >= WIDTH or
+            head[1] < 0 or head[1] >= HEIGHT
+        ):
+            running = False
+
+        # Collision with itself
+        if head in snake[1:]:
+            running = False
+
+        # Draw food
+        pygame.draw.rect(screen, RED, (food[0], food[1], BLOCK_SIZE, BLOCK_SIZE))
+
+        draw_snake(snake)
+        show_score(score)
+
+        pygame.display.flip()
+        clock.tick(10)
+
+    pygame.quit()
+
+# Run game
+game()
